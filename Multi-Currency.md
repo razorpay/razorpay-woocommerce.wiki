@@ -2,7 +2,7 @@ If the currency set in Woocommerce is anything other than 'INR', the [WooCommerc
 
 For this, first you need to install and activate the WooCommerce Currency Switcher plugin.
 
-Once activated, from the Wordpress admin Pagel, goto Woocommerce > Settings > Currency tab.
+Once activated, from the Wordpress admin Page, goto WooCommerce > Settings > Currency tab.
 
 Assuming the currency set from WooCommerce is 'GBP', this is how the configuration for currency in the 'Currency' tab should be:
 [[images/currency_tab.png]]
