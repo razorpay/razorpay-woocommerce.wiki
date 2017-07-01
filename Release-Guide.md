@@ -20,3 +20,7 @@ Congrats! You should have successfully done a new WooCommerce plugin release. Th
 If you don't have the svn repo cloned:
 
     svn co https://plugins.svn.wordpress.org/woo-razorpay razorpay-woocommerce-svn
+
+## References
+
+- Wordpress SVN Guide: <https://developer.wordpress.org/plugins/wordpress-org/how-to-use-subversion/>
