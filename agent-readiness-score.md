@@ -4,46 +4,35 @@
 
 _Last scored: 2026-05-05_
 
----
-
-## Score Summary
-
 | Pillar | Score | /Max | % | Band |
 |--------|-------|------|---|------|
-| Context | 0 | /14 | 0.0% | Not Ready |
-| Testing | 3 | /28 | 10.7% | Not Ready |
-| CI/CD | 2 | /12 | 16.7% | Not Ready |
-| **Aggregate** | **5** | **/54** | **9.3%** | **Not Ready** |
+| Context | 4 | /14 | 29% | Not Ready |
+| Testing | 0 | /27 | 0% | Not Ready |
+| CI/CD | 2 | /12 | 17% | Not Ready |
+| **Aggregate** | **6** | **/53** | **11.3%** | **Not Ready** |
 
-> Exceptions applied: `T4-E2E (N/A — no E2E runs detected in last 7 days; excluded from denominator)`
-
----
+> Exceptions applied: `T4-E2E (N/A — no E2E runs on devstack in 7d)`
 
 ## Sub-criterion Breakdown
 
 | # | Sub-criterion | Score | Max | Key Evidence |
 |---|--------------|-------|-----|--------------|
-| C1 | Agent-ready plugin outputs | 0 | 6 | 18 failures (>12 threshold): `.agents/` structure absent, repo-skill missing, agentfill not installed; AGENTS.md and CLAUDE.md present but .agents/ scaffold missing |
-| C2 | Codebase navigability | 0 | 4 | 0% adjusted coverage; genuine gap: `razorpay-sdk/src/` (32 files, PHP SDK domain entities); `razorpay-sdk/libs/Requests-2.0.4/` excluded as third-party; `tests/phpunit/` excluded as test infrastructure |
-| C3 | Context freshness | 0 | 4 | No repo-skill docs found; no `sources`/`extracted_at` frontmatter anywhere |
-| T1 (UT) | Unit test coverage | 3 | 3 | UT: 81.7% (SonarQube project: WoocRazorpay) |
+| C1 | Agent-ready plugin outputs | 0 | 6 | 3 passed (AGENTS.md, .claude/, CLAUDE.md), 18 failed — .agents/skills/repo-skill/ and extracted knowledge docs absent; fail count >12 → 0 |
+| C2 | Codebase navigability | 4 | 4 | 5 dirs flagged; 0 genuine gaps — razorpay-sdk/libs/ is vendor (Requests library), razorpay-sdk/src/ is documented as vendored SDK in CODEBASE_OVERVIEW.md, tests/ dirs are test scaffolding |
+| C3 | Context freshness | 0 | 4 | No repo-skill docs with sources/extracted_at frontmatter; Freshness Score: 0/4 (note: .ai/context/ docs exist but lack required frontmatter) |
+| T1 (UT) | Unit test coverage | 0 | 3 | UT: 0% — no SonarQube project key; PHPUnit tests present but not hooked to Sonar |
 | T1 (SLIT) | SLIT / integration coverage | 0 | 6 | SLIT: 0% — not onboarded to MCC |
 | T1 (E2E) | E2E coverage | 0 | 5 | E2E: 0% — not onboarded to MCC |
-| T2 | API & gRPC contract docs | 0 | 5 | PHP WooCommerce plugin; no go.mod, no buf.yaml, no swagger.yaml/openapi.yaml; no API contract CI checks |
-| T3 | Devstack v2 readiness | 0 | 6 | No dev/razorpay-woocommerce/ in kube-manifests; no helmfile.yaml; no devstack support (plugin, not service) |
-| T4 (Uptime) | Devstack deployment SR | 0 | 3 | Uptime: N/A — service not deployed on devstack |
-| T4 (E2E SR) | E2E test success rate | N/A | — | No E2E runs in last 7 days |
-| D1 | Agent skill coverage in CI | 0 | 4 | No .agents/skills/ directory; no agent skills (code-review, pre-mortem, etc.) wired to CI |
-| D2 | Deployment automation | 0 | 4 | Not found in spinacode (v3/razorpay-woocommerce/ or app.json name match) |
-| D3 | CI speed & build hygiene | 2 | 3 | p50: ~70s across PRs that ran repo-owned `test` job (<5 min); no path filters; no docker builds (PHP plugin, not a containerized service) |
-| D4 | Take-it-live config | 0 | 1 | No take-it-live.yaml found |
-
----
+| T2 | API & gRPC contract docs | 0 | 5 | PHP/WordPress plugin; no gRPC, no REST API spec; plugin exposes WP hooks not REST endpoints |
+| T3 | Devstack v2 readiness | 0 | 5 | No helmfile.yaml in repo; no dev/razorpay-woocommerce/ in kube-manifests (plugin not a service) |
+| T4 (Uptime) | Devstack deployment SR | 0 | 3 | Uptime: no data (not a deployed service; WordPress plugin) |
+| T4 (E2E SR) | E2E test success rate | N/A | — | No devstack E2E runs in 7d |
+| D1 | Agent skill coverage in CI | 0 | 4 | No .agents/skills/; no skills referenced in workflows |
+| D2 | Deployment automation | 0 | 4 | spinacode: not found (WordPress plugin distributed as release artifact, not a Spinnaker-deployed service) |
+| D3 | CI speed & build hygiene | 2 | 3 | p50: ~69s (~1 min) for PHPUnit tests (PRs that triggered tests); actions/cache@v4 used for composer/wp-cli; no path filters; no Docker build (PHP plugin) |
+| D4 | Take-it-live config | 0 | 1 | absent |
+| D5 | Baseline-monitoring | 0 | 2 | metrics: no (worker surface is false positive — "queue" keyword appears only in docs/.agent/vendor, not production code); dashboard: no; alert: no |
 
 ## Summary
 
-`razorpay-woocommerce` is a PHP WooCommerce plugin — not a containerized service — which explains the zeroes on T3 (Devstack), T2 (API contracts), and D2 (Spinacode), as these signals don't apply to a WordPress plugin distribution model. Its standout strength is excellent unit test coverage at 81.7% (SonarQube: WoocRazorpay) and a well-crafted `AGENTS.md`/`CLAUDE.md` pair. The weakest pillar is Context (0/14): the `.agents/` plugin scaffold is entirely absent — installing the `agent-ready` plugin to generate `.agents/skills/repo-skill/` with frontmatter would immediately unlock C1, C3, and eventually D1, adding ~10 points to the aggregate. Adding SLIT/E2E coverage via MCC onboarding would be the next highest-impact improvement.
-
----
-
-*Cloned to `/tmp/agent-readiness-score-razorpay-woocommerce` — re-run `/agent-readiness-score razorpay-woocommerce` after changes are pushed.*
+`razorpay-woocommerce` is a PHP/WordPress plugin with the strongest context setup of the three repos scored — it has a well-written AGENTS.md, CLAUDE.md, and a rich `.ai/context/` directory with CODEBASE_OVERVIEW, PAYMENT_FLOW, WEBHOOK_FLOW, and more. However, the fail count of 18 (>12 threshold) places C1=0 because the full agent-ready plugin infrastructure (.agents/skills/repo-skill/ and extracted knowledge docs) is absent. Testing and CI/CD are the weakest pillars (both 0 and 2/12 respectively): PHPUnit tests exist and run quickly (~1 min) but are not hooked to SonarQube, and the plugin is not a deployed service so Devstack/spinacode don't apply. The single highest-leverage fix is bootstrapping `.agents/skills/repo-skill/` with the core extracted docs and repo-skill SKILL.md — this would unlock C1 scoring and bring the Context pillar from 4 to potentially 9+ points.
